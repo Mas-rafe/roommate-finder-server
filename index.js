@@ -13,7 +13,7 @@ app.use(express.json());
 
 const uri = `mongodb+srv://${process.env.MONGO_USER}:${process.env.MONGO_PASS}
 @cluster0.fvalijd.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
-// const uri = "mongodb+srv://<db_username>:<db_password>@cluster0.fvalijd.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0";
+
 
 // Create a MongoClient with a MongoClientOptions object to set the Stable API version
 const client = new MongoClient(uri, {
@@ -29,6 +29,19 @@ async function run() {
     // Connect the client to the server	(optional starting in v4.7)
     await client.connect();
 
+    const roommateCollection = client.db('roommateDB').collection('roommate')
+
+    app.get('/roommates',async(req,res)=>{
+        const result = await roommateCollection.find().toArray();
+        res.send(result);
+    })
+     
+    app.post('/roommates',async(req,res)=>{
+        const newMate = req.body;
+        console.log(newMate);
+        const result = await roommateCollection.insertOne(newMate);
+        res.send(result);
+    })
 
 
     // Send a ping to confirm a successful connection
