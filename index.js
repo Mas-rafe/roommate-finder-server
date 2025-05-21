@@ -44,6 +44,17 @@ async function run() {
 
     })
 
+    app.put('/roommates/:id',async(req,res)=>{
+        const id = req.params.id;
+        const filter = {_id: new ObjectId(id)}
+        const updatedMate = req.body;
+        const updatedDoc = {
+            $set: updatedMate
+        }
+        const result = await roommateCollection.updateOne(filter,updatedDoc);
+        res.send(result);
+    })
+
     app.post('/roommates',async(req,res)=>{
         const newMate = req.body;
         console.log(newMate);
