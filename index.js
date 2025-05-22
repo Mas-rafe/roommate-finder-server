@@ -29,7 +29,8 @@ async function run() {
     // Connect the client to the server	(optional starting in v4.7)
     await client.connect();
 
-    const roommateCollection = client.db('roommateDB').collection('roommate')
+    const roommateCollection = client.db('roommateDB').collection('roommate');
+    const usersCollection = client.db('roommateDB').collection('users');
 
     app.get('/roommates',async(req,res)=>{
         const result = await roommateCollection.find().toArray();
@@ -68,6 +69,13 @@ async function run() {
         const query = {_id: new ObjectId(id)}
         const result = await roommateCollection.deleteOne(query);
         res.send(result);
+     })
+      
+     //APi s of User
+     app.post('/users',async(req,res)=>{
+      const userProfile = req.body;
+      const result = await usersCollection.insertOne(userProfile);
+      res.send(result)
      })
 
     // Send a ping to confirm a successful connection
