@@ -45,6 +45,19 @@ async function run() {
 
     })
 
+    // get api for my roommate post 
+
+   app.get("/myroommatepost", async (req, res) => {
+    const email = req.query.email;
+    console.log("Received email:", email);
+
+    const query = { email: email }; 
+    const result = await roommateCollection.find(query).toArray();
+    console.log("Found:", result);
+    res.send(result);
+});
+
+
     app.put('/roommates/:id',async(req,res)=>{
         const id = req.params.id;
         const filter = {_id: new ObjectId(id)}
@@ -72,9 +85,9 @@ async function run() {
      })
       
      //APi s of User
-    app.get('users',async(req,res)=>{
+    app.get('/users',async(req,res)=>{
       const result = await usersCollection.find().toArray();
-      res.send(result)
+      res.send(result);
     })
 
      app.post('/users',async(req,res)=>{
