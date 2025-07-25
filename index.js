@@ -9,7 +9,7 @@ app.use(cors());
 app.use(express.json());
 
 
- 
+
 
 const uri = `mongodb+srv://${process.env.MONGO_USER}:${process.env.MONGO_PASS}@cluster0.fvalijd.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
 
@@ -31,69 +31,89 @@ async function run() {
     const roommateCollection = client.db('roommateDB').collection('roommate');
     const usersCollection = client.db('roommateDB').collection('users');
 
-    app.get('/roommates',async(req,res)=>{
-        const result = await roommateCollection.find().toArray();
-        res.send(result);
+    app.get('/roommates', async (req, res) => {
+      const result = await roommateCollection.find().toArray();
+      res.send(result);
     })
-    
-    app.get('/roommates/:id',async(req,res)=>{
-        const id = req.params.id;
-        const query = {_id: new ObjectId(id)}
-        const result = await roommateCollection.findOne(query);
-        res.send(result)
+
+    app.get('/roommates/:id', async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) }
+      const result = await roommateCollection.findOne(query);
+      res.send(result)
 
     })
 
     // get api for my roommate post 
 
-   app.get("/myroommatepost", async (req, res) => {
-    const email = req.query.email;
-    console.log("Received email:", email);
+    app.get("/myroommatepost", async (req, res) => {
+      const email = req.query.email;
+      console.log("Received email:", email);
 
-    const query = { email: email }; 
-    const result = await roommateCollection.find(query).toArray();
-    console.log("Found:", result);
-    res.send(result);
-});
+      const query = { email: email };
+      const result = await roommateCollection.find(query).toArray();
+      console.log("Found:", result);
+      res.send(result);
+    });
 
 
-    app.put('/roommates/:id',async(req,res)=>{
-        const id = req.params.id;
-        const filter = {_id: new ObjectId(id)}
-        const updatedMate = req.body;
-        const updatedDoc = {
-            $set: updatedMate
-        }
-        const result = await roommateCollection.updateOne(filter,updatedDoc);
-        res.send(result);
+    app.put('/roommates/:id', async (req, res) => {
+      const id = req.params.id;
+      const filter = { _id: new ObjectId(id) }
+      const updatedMate = req.body;
+      const updatedDoc = {
+        $set: updatedMate
+      }
+      const result = await roommateCollection.updateOne(filter, updatedDoc);
+      res.send(result);
     })
 
-    app.post('/roommates',async(req,res)=>{
-        const newMate = req.body;
-        console.log(newMate);
-        const result = await roommateCollection.insertOne(newMate);
-        res.send(result);
+    app.post('/roommates', async (req, res) => {
+      const newMate = req.body;
+      console.log(newMate);
+      const result = await roommateCollection.insertOne(newMate);
+      res.send(result);
     })
 
- 
-     app.delete('/roommates/:id',async(req,res)=>{
-        const id = req.params.id;
-        const query = {_id: new ObjectId(id)}
-        const result = await roommateCollection.deleteOne(query);
-        res.send(result);
-     })
-      
-     //APi s of User
-    app.get('/users',async(req,res)=>{
+
+    app.delete('/roommates/:id', async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) }
+      const result = await roommateCollection.deleteOne(query);
+      res.send(result);
+    })
+
+    //APi s of User
+    app.get('/users', async (req, res) => {
       const result = await usersCollection.find().toArray();
       res.send(result);
     })
 
-     app.post('/users',async(req,res)=>{
+    app.post('/users', async (req, res) => {
       const userProfile = req.body;
       const result = await usersCollection.insertOne(userProfile);
       res.send(result)
-     })
+    })
+
+    //API for like
+    app.patch('/roommates/like/:id', async (req, res) => {
+      const id = req.params.id;
+
+      try {
+        const result = await roommateCollection.updateOne(
+          { _id: new ObjectId(id) },
+          { $inc: { likes: 1 } }
+        );
+
+        if (result.modifiedCount > 0) {
+          res.send({ success: true, message: "Liked successfully!" });
+        } else {
+          res.send({ success: false, message: "No document updated." });
+        }
+      } catch (error) {
+        res.status(500).send({ success: false, message: "Internal Server Error" });
+      }
+    });
 
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
@@ -107,10 +127,10 @@ run().catch(console.dir);
 
 
 
-app.get('/',(req,res)=>{
-    res.send('Roommate server is ready')
+app.get('/', (req, res) => {
+  res.send('Roommate server is ready')
 });
 
-app.listen(port,()=>{
-    console.log(`server is running at port ${port}`);
+app.listen(port, () => {
+  console.log(`server is running at port ${port}`);
 })
